@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>STUDENT HUB — Student Record Management System Using Singly Linked List</title>
+    <meta name="description" content="Interactive Student Record Management System built from scratch with a JavaScript Singly Linked List and live visual data structure explorer." />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <!-- Ambient Background Blobs -->
+    <div class="bg-decoration" aria-hidden="true">
+        <div class="bg-blob blob-1"></div>
+        <div class="bg-blob blob-2"></div>
+        <div class="bg-blob blob-3"></div>
+    </div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="app-shell" id="appShell">
+        <!-- Collapsible Left Sidebar -->
+        <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-header">
+                <a href="#dashboard" class="brand" data-nav="dashboard">
+                    <div class="brand-logo" aria-hidden="true">
+                        <i data-lucide="graduation-cap"></i>
+                    </div>
+                    <div class="brand-text">
+                        <span class="brand-title">STUDENT HUB</span>
+                        <span class="brand-subtitle">Linked List Manager</span>
+                    </div>
+                </a>
+                <button type="button" class="sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Toggle sidebar" title="Collapse sidebar">
+                    <i data-lucide="panel-left-close"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <nav class="sidebar-nav">
+                <span class="nav-group-label">Navigation</span>
+
+                <button type="button" class="nav-item active" data-section="dashboard" title="Dashboard">
+                    <span class="nav-icon"><i data-lucide="layout-dashboard"></i></span>
+                    <span class="nav-label">Dashboard</span>
+                </button>
+
+                <button type="button" class="nav-item" data-section="add-student" title="Add Student">
+                    <span class="nav-icon"><i data-lucide="user-plus"></i></span>
+                    <span class="nav-label">Add Student</span>
+                </button>
+
+                <button type="button" class="nav-item" data-section="view-students" title="View Students">
+                    <span class="nav-icon"><i data-lucide="users"></i></span>
+                    <span class="nav-label">View Students</span>
+                    <span class="nav-badge" id="navStudentCount">0</span>
+                </button>
+
+                <button type="button" class="nav-item" data-section="search-student" title="Search Student">
+                    <span class="nav-icon"><i data-lucide="search"></i></span>
+                    <span class="nav-label">Search Student</span>
+                </button>
+
+                <span class="nav-group-label nav-group-spaced">DSA Core</span>
+
+                <button type="button" class="nav-item nav-item-featured" data-section="visualize" title="Linked List Visualization">
+                    <span class="nav-icon"><i data-lucide="git-branch"></i></span>
+                    <span class="nav-label">Linked List Visualization</span>
+                    <span class="nav-pill">Live</span>
+                </button>
+
+                <button type="button" class="nav-item" data-section="about" title="About Project">
+                    <span class="nav-icon"><i data-lucide="book-open"></i></span>
+                    <span class="nav-label">About Project</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-status-card">
+                    <div class="status-dot-row">
+                        <span class="pulse-dot"></span>
+                        <span class="status-title">In-Memory SLL Active</span>
+                    </div>
+                    <div class="status-meta">
+                        <span>Nodes: <strong id="sidebarNodeCount">0</strong></span>
+                        <span class="meta-sep">•</span>
+                        <span>HEAD: <strong id="sidebarHeadUsn">NULL</strong></span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-wrapper">
+            <!-- Top Header Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div class="topbar-heading">
+                        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+                        <p class="page-subtitle">Smart Student Record Management System</p>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="head-indicator-pill" title="Current HEAD pointer of the Singly Linked List">
+                        <span class="pill-key">HEAD</span>
+                        <span class="pill-arrow">→</span>
+                        <span class="pill-val mono" id="topbarHeadPointer">NULL</span>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm topbar-cta" data-goto="add-student">
+                        <i data-lucide="plus"></i>
+                        <span>Add Student</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Initial Loading Skeleton -->
+            <div class="loading-skeleton-overlay" id="loadingSkeleton" aria-hidden="true">
+                <div class="skeleton-grid">
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+                <div class="skeleton-wide"></div>
+            </div>
+
+            <!-- Main Dynamic Content -->
+            <main class="main-content" id="mainContent">
+
+                <!-- ===================== 1. DASHBOARD ===================== -->
+                <section class="page-section active" id="section-dashboard" aria-label="Dashboard">
+                    <!-- Welcome Hero Banner -->
+                    <div class="welcome-banner glass-card">
+                        <div class="welcome-copy">
+                            <span class="eyebrow-badge">
+                                <i data-lucide="sparkles"></i>
+                                DSA Mini-Project • C Singly Linked List
+                            </span>
+                            <h2>Welcome to <span>STUDENT HUB</span></h2>
+                            <p>
+                                Manage academic records powered by a <strong>Singly Linked List</strong>
+                                modeled directly after <strong>C Programming</strong> (<code>struct Node* next</code>,
+                                <code>malloc()</code>, <code>free()</code>). Includes the full compilable
+                                <code>student_linked_list.c</code> source code and live pointer visualization.
+                            </p>
+                            <div class="hero-actions">
+                                <button type="button" class="btn btn-primary" data-goto="visualize">
+                                    <i data-lucide="git-branch"></i>
+                                    Visualize Data Structure
+                                </button>
+                                <button type="button" class="btn btn-outline-light" data-goto="add-student">
+                                    <i data-lucide="user-plus"></i>
+                                    Add New Student
+                                </button>
+                            </div>
+                        </div>
+                        <div class="welcome-mini-list" aria-hidden="true">
+                            <div class="mini-ll-label">LIVE POINTER CHAIN</div>
+                            <div class="mini-ll-chain" id="dashboardMiniChain">
+                                <!-- Populated dynamically from the linked list -->
+                            </div>
+                            <div class="mini-ll-foot">
+                                <span>Structure: <code>head → next → null</code></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistic Cards -->
+                    <div class="stats-grid">
+                        <article class="stat-card stat-total" data-goto="view-students" role="button" tabindex="0">
+                            <div class="stat-icon-wrap icon-blue">
+                                <i data-lucide="users"></i>
+                            </div>
+                            <div class="stat-body">
+                                <span class="stat-label">Total Students</span>
+                                <div class="stat-value" id="statTotal" data-count="0">0</div>
+                                <span class="stat-sub">Nodes in linked list</span>
+                            </div>
+                        </article>
+
+                        <article class="stat-card stat-cse">
+                            <div class="stat-icon-wrap icon-indigo">
+                                <i data-lucide="cpu"></i>
+                            </div>
+                            <div class="stat-body">
+                                <span class="stat-label">CSE Students</span>
+                                <div class="stat-value" id="statCSE" data-count="0">0</div>
+                                <span class="stat-sub">Computer Science &amp; Engg.</span>
+                            </div>
+                        </article>
+
+                        <article class="stat-card stat-ece">
+                            <div class="stat-icon-wrap icon-sky">
+                                <i data-lucide="radio"></i>
+                            </div>
+                            <div class="stat-body">
+                                <span class="stat-label">ECE Students</span>
+                                <div class="stat-value" id="statECE" data-count="0">0</div>
+                                <span class="stat-sub">Electronics &amp; Comm.</span>
+                            </div>
+                        </article>
+
+                        <article class="stat-card stat-other">
+                            <div class="stat-icon-wrap icon-purple">
+                                <i data-lucide="layers"></i>
+                            </div>
+                            <div class="stat-body">
+                                <span class="stat-label">Other Dept. Students</span>
+                                <div class="stat-value" id="statOther" data-count="0">0</div>
+                                <span class="stat-sub">ISE, AIML, ME &amp; CIVIL</span>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Dashboard Two-Column Grid -->
+                    <div class="dashboard-grid">
+                        <!-- Department Distribution Chart -->
+                        <article class="panel glass-card">
+                            <div class="panel-header">
+                                <div>
+                                    <h3>Department Distribution</h3>
+                                    <p>Live counts computed by traversing every node</p>
+                                </div>
+                                <span class="chip chip-blue">
+                                    <i data-lucide="bar-chart-3"></i>
+                                    <span id="avgAttendanceBadge">Avg Att: 0%</span>
+                                </span>
+                            </div>
+                            <div class="chart-layout">
+                                <div class="donut-container">
+                                    <div class="donut-chart" id="deptDonutChart" role="img" aria-label="Department distribution donut chart">
+                                        <div class="donut-center">
+                                            <span class="donut-num" id="donutTotal">0</span>
+                                            <span class="donut-cap">Students</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bar-chart-list" id="deptBarChart">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Quick Actions Panel -->
+                        <article class="panel glass-card">
+                            <div class="panel-header">
+                                <div>
+                                    <h3>Quick Actions</h3>
+                                    <p>Jump straight into linked list operations</p>
+                                </div>
+                            </div>
+                            <div class="quick-actions-grid">
+                                <button type="button" class="quick-action-card" data-goto="add-student">
+                                    <span class="qa-icon icon-blue"><i data-lucide="user-plus"></i></span>
+                                    <div>
+                                        <strong>Add Student</strong>
+                                        <span>Insert node at tail</span>
+                                    </div>
+                                    <i data-lucide="chevron-right" class="qa-arrow"></i>
+                                </button>
+
+                                <button type="button" class="quick-action-card" data-goto="view-students">
+                                    <span class="qa-icon icon-sky"><i data-lucide="table-2"></i></span>
+                                    <div>
+                                        <strong>View All Records</strong>
+                                        <span>Filter, edit &amp; delete</span>
+                                    </div>
+                                    <i data-lucide="chevron-right" class="qa-arrow"></i>
+                                </button>
+
+                                <button type="button" class="quick-action-card" data-goto="search-student">
+                                    <span class="qa-icon icon-purple"><i data-lucide="search"></i></span>
+                                    <div>
+                                        <strong>Search Student</strong>
+                                        <span>Traverse node by node</span>
+                                    </div>
+                                    <i data-lucide="chevron-right" class="qa-arrow"></i>
+                                </button>
+
+                                <button type="button" class="quick-action-card" data-goto="visualize">
+                                    <span class="qa-icon icon-indigo"><i data-lucide="git-branch"></i></span>
+                                    <div>
+                                        <strong>Visualize List</strong>
+                                        <span>Watch HEAD → NULL</span>
+                                    </div>
+                                    <i data-lucide="chevron-right" class="qa-arrow"></i>
+                                </button>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Recently Added Students -->
+                    <article class="panel glass-card">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Recently Added Students</h3>
+                                <p>Latest nodes appended near the tail of the Singly Linked List</p>
+                            </div>
+                            <button type="button" class="btn btn-soft btn-sm" data-goto="view-students">
+                                View All
+                                <i data-lucide="arrow-right"></i>
+                            </button>
+                        </div>
+                        <div class="recent-students-grid" id="recentStudentsContainer">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </article>
+                </section>
+
+                <!-- ===================== 2. ADD STUDENT ===================== -->
+                <section class="page-section" id="section-add-student" aria-label="Add Student">
+                    <div class="section-intro">
+                        <h2>Add New Student Record</h2>
+                        <p>Fill in the student details below to create a new <code>Node</code> and append it to the end of the Singly Linked List.</p>
+                    </div>
+
+                    <div class="add-layout">
+                        <article class="panel glass-card form-panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h3>Student Registration Form</h3>
+                                    <p>All fields are required. Duplicate USNs are rejected via linked list traversal.</p>
+                                </div>
+                                <span class="chip chip-purple">
+                                    <i data-lucide="corner-down-right"></i>
+                                    Insert at Tail • O(n)
+                                </span>
+                            </div>
+
+                            <form id="addStudentForm" novalidate>
+                                <div class="form-grid">
+                                    <div class="form-field">
+                                        <label for="studentName">Student Name <span class="req">*</span></label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="user"></i>
+                                            <input type="text" id="studentName" name="name" placeholder="e.g., Ananya Sharma" autocomplete="name" required />
+                                        </div>
+                                        <span class="field-error" id="err-studentName"></span>
+                                    </div>
+
+                                    <div class="form-field">
+                                        <label for="studentUsn">USN / Roll Number <span class="req">*</span></label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="hash"></i>
+                                            <input type="text" id="studentUsn" name="usn" class="mono uppercase-input" placeholder="e.g., 1BM23CS005" required />
+                                        </div>
+                                        <span class="field-error" id="err-studentUsn"></span>
+                                    </div>
+
+                                    <div class="form-field">
+                                        <label for="studentDept">Department <span class="req">*</span></label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="building-2"></i>
+                                            <select id="studentDept" name="department" required>
+                                                <option value="">Select Department</option>
+                                                <option value="CSE">CSE — Computer Science</option>
+                                                <option value="ECE">ECE — Electronics &amp; Comm.</option>
+                                                <option value="ISE">ISE — Information Science</option>
+                                                <option value="AIML">AIML — AI &amp; Machine Learning</option>
+                                                <option value="ME">ME — Mechanical Engg.</option>
+                                                <option value="CIVIL">CIVIL — Civil Engg.</option>
+                                            </select>
+                                        </div>
+                                        <span class="field-error" id="err-studentDept"></span>
+                                    </div>
+
+                                    <div class="form-field">
+                                        <label for="studentSem">Semester <span class="req">*</span></label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="calendar-days"></i>
+                                            <select id="studentSem" name="semester" required>
+                                                <option value="">Select Semester</option>
+                                                <option value="1">Semester 1</option>
+                                                <option value="2">Semester 2</option>
+                                                <option value="3">Semester 3</option>
+                                                <option value="4">Semester 4</option>
+                                                <option value="5">Semester 5</option>
+                                                <option value="6">Semester 6</option>
+                                                <option value="7">Semester 7</option>
+                                                <option value="8">Semester 8</option>
+                                            </select>
+                                        </div>
+                                        <span class="field-error" id="err-studentSem"></span>
+                                    </div>
+
+                                    <div class="form-field">
+                                        <label for="studentPhone">Phone Number <span class="req">*</span></label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="phone"></i>
+                                            <input type="tel" id="studentPhone" name="phone" placeholder="10-digit mobile number" maxlength="10" required />
+                                        </div>
+                                        <span class="field-error" id="err-studentPhone"></span>
+                                    </div>
+
+                                    <div class="form-field">
+                                        <label for="studentEmail">Email Address <span class="req">*</span></label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="mail"></i>
+                                            <input type="email" id="studentEmail" name="email" placeholder="e.g., ananya@college.edu" required />
+                                        </div>
+                                        <span class="field-error" id="err-studentEmail"></span>
+                                    </div>
+
+                                    <div class="form-field form-field-full">
+                                        <label for="studentAttendance">
+                                            Attendance Percentage <span class="req">*</span>
+                                            <span class="att-live-pill" id="addAttendancePreview">85%</span>
+                                        </label>
+                                        <div class="attendance-input-row">
+                                            <input type="range" id="studentAttendanceRange" min="0" max="100" value="85" aria-label="Attendance percentage slider" />
+                                            <div class="input-with-icon att-number-wrap">
+                                                <i data-lucide="percent"></i>
+                                                <input type="number" id="studentAttendance" name="attendance" min="0" max="100" step="0.1" value="85" required />
+                                            </div>
+                                        </div>
+                                        <span class="field-error" id="err-studentAttendance"></span>
+                                    </div>
+                                </div>
+
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary btn-lg" id="addStudentSubmitBtn">
+                                        <i data-lucide="user-plus"></i>
+                                        Add Student
+                                    </button>
+                                    <button type="button" class="btn btn-ghost" id="clearAddFormBtn">
+                                        <i data-lucide="rotate-ccw"></i>
+                                        Clear Form
+                                    </button>
+                                </div>
+                            </form>
+                        </article>
+
+                        <!-- Live Node Insertion Preview -->
+                        <aside class="panel glass-card preview-panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h3>Live Node Preview</h3>
+                                    <p>How this record enters the linked list</p>
+                                </div>
+                            </div>
+
+                            <div class="insertion-preview-box">
+                                <div class="preview-pointer-note">
+                                    Current Tail: <code id="previewTailUsn">NULL</code>
+                                </div>
+                                <div class="preview-arrow-down" aria-hidden="true">
+                                    <i data-lucide="arrow-down"></i>
+                                    <span>tail.next = newNode</span>
+                                </div>
+                                <div class="node-preview-card">
+                                    <div class="node-preview-head">
+                                        <span class="node-tag">NEW NODE</span>
+                                        <span class="node-addr mono">0xNEW</span>
+                                    </div>
+                                    <div class="node-preview-body">
+                                        <div class="np-name" id="previewName">Student Name</div>
+                                        <div class="np-usn mono" id="previewUsn">USN / ROLL NO</div>
+                                        <span class="dept-badge dept-CSE" id="previewDept">DEPT</span>
+                                    </div>
+                                    <div class="node-preview-next">
+                                        <span>NEXT</span>
+                                        <code class="mono">NULL</code>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="algo-mini-box">
+                                <h4><i data-lucide="code-2"></i> What happens on submit</h4>
+                                <ol>
+                                    <li>Validate fields &amp; check duplicate USN via traversal.</li>
+                                    <li>Create <code>new Node(student)</code> with <code>next = null</code>.</li>
+                                    <li>If <code>head === null</code>, set <code>head = newNode</code>.</li>
+                                    <li>Else traverse to last node &amp; set <code>current.next = newNode</code>.</li>
+                                    <li>Sync stats, table, storage &amp; visualizer animation.</li>
+                                </ol>
+                            </div>
+                        </aside>
+                    </div>
+                </section>
+
+                <!-- ===================== 3. VIEW STUDENTS ===================== -->
+                <section class="page-section" id="section-view-students" aria-label="View Students">
+                    <div class="section-intro intro-row">
+                        <div>
+                            <h2>All Student Records</h2>
+                            <p>Every row below is fetched by traversing the Singly Linked List from <code>HEAD</code> to <code>NULL</code>.</p>
+                        </div>
+                        <div class="intro-actions">
+                            <button type="button" class="btn btn-soft btn-sm" id="loadSampleBtnTable">
+                                <i data-lucide="database"></i>
+                                Load Samples
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" data-goto="add-student">
+                                <i data-lucide="plus"></i>
+                                Add Student
+                            </button>
+                        </div>
+                    </div>
+
+                    <article class="panel glass-card">
+                        <!-- Filter & Sort Toolbar -->
+                        <div class="table-toolbar">
+                            <div class="toolbar-search input-with-icon">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="tableSearchInput" placeholder="Filter by name, USN, email or phone..." />
+                            </div>
+
+                            <div class="toolbar-filters">
+                                <select id="filterDept" aria-label="Filter by department">
+                                    <option value="ALL">All Departments</option>
+                                    <option value="CSE">CSE</option>
+                                    <option value="ECE">ECE</option>
+                                    <option value="ISE">ISE</option>
+                                    <option value="AIML">AIML</option>
+                                    <option value="ME">ME</option>
+                                    <option value="CIVIL">CIVIL</option>
+                                </select>
+
+                                <select id="filterSem" aria-label="Filter by semester">
+                                    <option value="ALL">All Semesters</option>
+                                    <option value="1">Sem 1</option>
+                                    <option value="2">Sem 2</option>
+                                    <option value="3">Sem 3</option>
+                                    <option value="4">Sem 4</option>
+                                    <option value="5">Sem 5</option>
+                                    <option value="6">Sem 6</option>
+                                    <option value="7">Sem 7</option>
+                                    <option value="8">Sem 8</option>
+                                </select>
+
+                                <button type="button" class="btn btn-outline btn-sm" id="sortNameBtn" title="Sort by student name">
+                                    <i data-lucide="arrow-up-down"></i>
+                                    <span id="sortNameLabel">Order: Linked List</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-meta-bar">
+                            <span>Showing <strong id="visibleCount">0</strong> of <strong id="totalListCount">0</strong> student nodes</span>
+                            <button type="button" class="btn-link" id="resetFiltersBtn">Reset Filters</button>
+                        </div>
+
+                        <!-- Responsive Table -->
+                        <div class="table-wrap" id="studentsTableWrap">
+                            <table class="students-table" id="studentsTable">
+                                <thead>
+                                    <tr>
+                                        <th>USN</th>
+                                        <th>Student Name</th>
+                                        <th>Department</th>
+                                        <th>Semester</th>
+                                        <th>Phone Number</th>
+                                        <th>Attendance</th>
+                                        <th class="th-actions">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsTableBody">
+                                    <!-- Populated dynamically from the linked list -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div class="empty-state hidden" id="tableEmptyState">
+                            <div class="empty-icon">
+                                <i data-lucide="inbox"></i>
+                            </div>
+                            <h3 id="emptyStateTitle">No student records found</h3>
+                            <p id="emptyStateDesc">The Singly Linked List is currently empty (<code>HEAD → NULL</code>). Add a student to create the first node.</p>
+                            <div class="empty-actions">
+                                <button type="button" class="btn btn-primary" data-goto="add-student">
+                                    <i data-lucide="user-plus"></i>
+                                    Add First Student
+                                </button>
+                                <button type="button" class="btn btn-soft" id="emptyLoadSamplesBtn">
+                                    <i data-lucide="sparkles"></i>
+                                    Load Sample Records
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- ===================== 4. SEARCH STUDENT ===================== -->
+                <section class="page-section" id="section-search-student" aria-label="Search Student">
+                    <div class="section-intro">
+                        <h2>Search Student</h2>
+                        <p>Perform a linear node-by-node traversal across the Singly Linked List to locate a student by USN or Name.</p>
+                    </div>
+
+                    <article class="panel glass-card search-hero-panel">
+                        <div class="search-mode-tabs" role="tablist" aria-label="Search mode">
+                            <button type="button" class="mode-tab active" data-search-mode="usn" role="tab" aria-selected="true">
+                                <i data-lucide="hash"></i>
+                                Search by USN
+                            </button>
+                            <button type="button" class="mode-tab" data-search-mode="name" role="tab" aria-selected="false">
+                                <i data-lucide="user"></i>
+                                Search by Name
+                            </button>
+                        </div>
+
+                        <form id="searchStudentForm" class="search-bar-form">
+                            <div class="input-with-icon search-input-lg">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="searchQueryInput" placeholder="Enter USN (e.g., 1BM23EC002)" autocomplete="off" />
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg" id="searchSubmitBtn">
+                                <i data-lucide="scan-search"></i>
+                                Traverse &amp; Search
+                            </button>
+                            <button type="button" class="btn btn-ghost btn-lg" id="clearSearchBtn">
+                                Clear
+                            </button>
+                        </form>
+
+                        <div class="search-hints" id="searchHints">
+                            <span>Try:</span>
+                            <button type="button" class="hint-chip" data-sample-search="1BM23CS001">1BM23CS001</button>
+                            <button type="button" class="hint-chip" data-sample-search="1BM23EC002">1BM23EC002</button>
+                            <button type="button" class="hint-chip" data-sample-search="1BM23AI004">1BM23AI004</button>
+                        </div>
+                    </article>
+
+                    <!-- Traversal Trace Strip -->
+                    <article class="panel glass-card hidden" id="searchTracePanel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Node-by-Node Traversal Trace</h3>
+                                <p id="searchTraceSummary">Checking nodes starting from HEAD...</p>
+                            </div>
+                            <span class="chip chip-blue" id="searchStepsBadge">0 steps</span>
+                        </div>
+                        <div class="trace-strip" id="searchTraceStrip"></div>
+                    </article>
+
+                    <!-- Search Result Container -->
+                    <div id="searchResultContainer" class="search-result-container">
+                        <div class="search-placeholder glass-card">
+                            <i data-lucide="compass"></i>
+                            <h3>Ready to Traverse</h3>
+                            <p>Enter a USN or Student Name above to watch the Singly Linked List search from <code>HEAD</code> until a match is found or <code>NULL</code> is reached.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===================== 5. VISUALIZE DATA STRUCTURE ===================== -->
+                <section class="page-section" id="section-visualize" aria-label="Visualize Data Structure">
+                    <div class="section-intro intro-row">
+                        <div>
+                            <span class="eyebrow-badge eyebrow-purple">
+                                <i data-lucide="cpu"></i>
+                                Live Synchronized Data Structure
+                            </span>
+                            <h2>Visualize Data Structure</h2>
+                            <p>Every student record is rendered directly from the live <code>StudentLinkedList</code> instance in memory — watch pointers connect, traverse, update, and unlink in real time.</p>
+                        </div>
+                        <div class="viz-node-counter glass-card">
+                            <span class="vnc-label">Total Nodes</span>
+                            <span class="vnc-value" id="vizNodeCount">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Control Bar -->
+                    <article class="panel glass-card viz-controls-panel">
+                        <div class="viz-btn-group">
+                            <button type="button" class="btn btn-primary" id="btnTraverseList">
+                                <i data-lucide="play"></i>
+                                Traverse List
+                            </button>
+                            <button type="button" class="btn btn-sky" id="btnVizInsert">
+                                <i data-lucide="plus-circle"></i>
+                                Insert Student
+                            </button>
+                            <button type="button" class="btn btn-danger-soft" id="btnVizDelete">
+                                <i data-lucide="trash-2"></i>
+                                Delete Student
+                            </button>
+                            <button type="button" class="btn btn-outline" id="btnVizReset">
+                                <i data-lucide="rotate-ccw"></i>
+                                Reset Visualization
+                            </button>
+                        </div>
+
+                        <div class="viz-legend">
+                            <span class="legend-item"><i class="leg-dot leg-head"></i> HEAD</span>
+                            <span class="legend-item"><i class="leg-dot leg-current"></i> Current</span>
+                            <span class="legend-item"><i class="leg-dot leg-visited"></i> Visited</span>
+                            <span class="legend-item"><i class="leg-dot leg-null"></i> NULL</span>
+                        </div>
+                    </article>
+
+                    <!-- Live Traversal Telemetry -->
+                    <div class="viz-telemetry-grid">
+                        <div class="telemetry-card glass-card">
+                            <span class="tel-label">Traversal Status</span>
+                            <strong class="tel-value" id="vizStatusText">Idle — Ready to inspect linked list</strong>
+                        </div>
+                        <div class="telemetry-card glass-card">
+                            <span class="tel-label">Currently Visited Student</span>
+                            <strong class="tel-value" id="vizCurrentStudent">—</strong>
+                        </div>
+                        <div class="telemetry-card glass-card">
+                            <span class="tel-label">Nodes Traversed</span>
+                            <strong class="tel-value mono" id="vizTraversedCount">0 / 0</strong>
+                        </div>
+                    </div>
+
+                    <!-- Main Linked List Canvas -->
+                    <article class="panel glass-card viz-canvas-panel">
+                        <div class="viz-canvas-header">
+                            <div class="chain-formula mono">
+                                <span>HEAD</span>
+                                <span class="f-arrow">→</span>
+                                <span id="vizFormulaNodes">NODE 1 → NODE 2</span>
+                                <span class="f-arrow">→</span>
+                                <span class="f-null">NULL</span>
+                            </div>
+                            <span class="scroll-hint">
+                                <i data-lucide="move-horizontal"></i>
+                                Scroll horizontally if list grows
+                            </span>
+                        </div>
+
+                        <div class="viz-scroll-area" id="vizScrollArea">
+                            <div class="ll-stage" id="llStage" aria-live="polite">
+                                <!-- Rendered dynamically from actual StudentLinkedList -->
+                            </div>
+                        </div>
+
+                        <!-- Live Operation Log -->
+                        <div class="viz-log-bar">
+                            <div class="viz-log-title">
+                                <i data-lucide="terminal"></i>
+                                <span>Pointer Operation Log</span>
+                            </div>
+                            <div class="viz-log-output mono" id="vizOperationLog">
+                                Initialized StudentLinkedList with head = null.
+                            </div>
+                        </div>
+
+                        <!-- Live C Code Equivalent Trace -->
+                        <div class="c-trace-box" id="cTraceBox">
+                            <div class="c-trace-head">
+                                <span class="c-lang-badge">C99 / C11</span>
+                                <span>Equivalent C Pointer Statement</span>
+                                <span class="c-trace-op mono" id="cTraceOpLabel">initList(&amp;list)</span>
+                            </div>
+                            <pre class="c-trace-code mono" id="cTraceCode">typedef struct Node {
+    Student student;
+    struct Node* next;
+} Node;
+
+list-&gt;head = NULL;
+list-&gt;size = 0;</pre>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- ===================== 6. ABOUT PROJECT ===================== -->
+                <section class="page-section" id="section-about" aria-label="About Project">
+                    <div class="section-intro">
+                        <h2>About This Project</h2>
+                        <p>A comprehensive DSA mini-project guide explaining every core concept behind a Singly Linked List.</p>
+                    </div>
+
+                    <!-- Concept Diagram Card -->
+                    <article class="panel glass-card about-diagram-panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Visual Architecture of a Singly Linked List</h3>
+                                <p>Each node stores student data and a pointer referencing the next node in sequence.</p>
+                            </div>
+                        </div>
+                        <div class="edu-diagram" aria-label="Singly Linked List conceptual diagram">
+                            <div class="edu-head-box">HEAD</div>
+                            <div class="edu-arrow">→</div>
+                            <div class="edu-node">
+                                <div class="edu-data">DATA</div>
+                                <div class="edu-next">NEXT</div>
+                            </div>
+                            <div class="edu-arrow">→</div>
+                            <div class="edu-node">
+                                <div class="edu-data">DATA</div>
+                                <div class="edu-next">NEXT</div>
+                            </div>
+                            <div class="edu-arrow">→</div>
+                            <div class="edu-node edu-node-last">
+                                <div class="edu-data">DATA</div>
+                                <div class="edu-next edu-null-text">NULL</div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Core Concepts Grid -->
+                    <div class="concepts-grid">
+                        <article class="concept-card glass-card">
+                            <div class="concept-icon icon-blue"><i data-lucide="git-commit-horizontal"></i></div>
+                            <h3>What is a Singly Linked List?</h3>
+                            <p>A linear dynamic data structure where elements (nodes) are linked sequentially in one direction using pointers instead of contiguous memory blocks like arrays.</p>
+                        </article>
+
+                        <article class="concept-card glass-card">
+                            <div class="concept-icon icon-indigo"><i data-lucide="box"></i></div>
+                            <h3>What is a Node?</h3>
+                            <p>The building block of a linked list. Each <code>Node</code> holds two fields: <code>student</code> (the actual record data) and <code>next</code> (reference to the following node).</p>
+                        </article>
+
+                        <article class="concept-card glass-card">
+                            <div class="concept-icon icon-purple"><i data-lucide="flag"></i></div>
+                            <h3>Head Pointer</h3>
+                            <p>A special reference (<code>this.head</code>) that always points to the very first node in the list. If the list is empty, <code>head</code> is <code>null</code>.</p>
+                        </article>
+
+                        <article class="concept-card glass-card">
+                            <div class="concept-icon icon-sky"><i data-lucide="arrow-right-circle"></i></div>
+                            <h3>Next Pointer</h3>
+                            <p>Stores the reference to the next node in the chain. Updating <code>next</code> pointers allows inserting or deleting records without shifting elements.</p>
+                        </article>
+
+                        <article class="concept-card glass-card">
+                            <div class="concept-icon icon-slate"><i data-lucide="octagon-x"></i></div>
+                            <h3>What is NULL?</h3>
+                            <p>Marks the end of the linked list. When traversing, reaching <code>current === null</code> signals that every node has been visited.</p>
+                        </article>
+
+                        <article class="concept-card glass-card">
+                            <div class="concept-icon icon-emerald"><i data-lucide="plus-square"></i></div>
+                            <h3>Insertion Operation</h3>
+                            <p>Creates a new node and links it at the end by walking from <code>head</code> until <code>current.next === null</code>, then assigning <code>current.next = newNode</code>.</p>
+                        </article>
+
+                        <article class="concept-card glass-card">
+                            <div class="concept-icon icon-rose"><i data-lucide="trash-2"></i></div>
+                            <h3>Deletion Operation</h3>
+                            <p>Removes a target node by USN. For the head node, <code>head = head.next</code>. Otherwise, the previous node bypasses it via <code>prev.next = current.next</code>.</p>
+                        </article>
+
+                        <article class="concept-card glass-card">
+                            <div class="concept-icon icon-amber"><i data-lucide="search"></i></div>
+                            <h3>Searching Operation</h3>
+                            <p>Starts at <code>head</code> and inspects each node's USN or name one by one until a match is found or <code>null</code> is reached (linear search).</p>
+                        </article>
+
+                        <article class="concept-card glass-card">
+                            <div class="concept-icon icon-cyan"><i data-lucide="route"></i></div>
+                            <h3>Traversal Operation</h3>
+                            <p>Systematically visits every node from <code>head</code> through successive <code>next</code> references until <code>null</code> to display, count, or persist records.</p>
+                        </article>
+                    </div>
+
+                    <!-- Pros & Cons -->
+                    <div class="pros-cons-grid">
+                        <article class="panel glass-card">
+                            <div class="panel-header">
+                                <div>
+                                    <h3>Advantages</h3>
+                                    <p>Why linked lists shine for dynamic records</p>
+                                </div>
+                                <span class="chip chip-green"><i data-lucide="check-circle-2"></i> Pros</span>
+                            </div>
+                            <ul class="feature-list list-pros">
+                                <li><i data-lucide="check"></i> Dynamic size — grows and shrinks as students are added or removed.</li>
+                                <li><i data-lucide="check"></i> No shifting of elements needed during insertions or deletions.</li>
+                                <li><i data-lucide="check"></i> Efficient O(1) insertion at the head position.</li>
+                                <li><i data-lucide="check"></i> Allocates memory only when a new student node is created.</li>
+                            </ul>
+                        </article>
+
+                        <article class="panel glass-card">
+                            <div class="panel-header">
+                                <div>
+                                    <h3>Disadvantages</h3>
+                                    <p>Trade-offs compared to array-based structures</p>
+                                </div>
+                                <span class="chip chip-rose"><i data-lucide="alert-circle"></i> Cons</span>
+                            </div>
+                            <ul class="feature-list list-cons">
+                                <li><i data-lucide="x"></i> No random access — reaching index <em>k</em> requires O(n) traversal.</li>
+                                <li><i data-lucide="x"></i> Extra memory overhead to store each node's <code>next</code> pointer.</li>
+                                <li><i data-lucide="x"></i> One-way traversal only (cannot move backward directly).</li>
+                                <li><i data-lucide="x"></i> Linear O(n) search time since binary search is not applicable.</li>
+                            </ul>
+                        </article>
+                    </div>
+
+                    <!-- Time Complexity Table -->
+                    <article class="panel glass-card">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Time Complexity Analysis</h3>
+                                <p>Asymptotic performance of Singly Linked List operations</p>
+                            </div>
+                            <span class="chip chip-purple"><i data-lucide="gauge"></i> Big-O Notation</span>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="complexity-table">
+                                <thead>
+                                    <tr>
+                                        <th>Operation</th>
+                                        <th>Time Complexity</th>
+                                        <th>Explanation</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Insertion at beginning</td>
+                                        <td><span class="big-o o-1">O(1)</span></td>
+                                        <td>Simply update <code>newNode.next = head</code> and move <code>head</code>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Insertion at end</td>
+                                        <td><span class="big-o o-n">O(n)</span></td>
+                                        <td>Traverse from <code>head</code> to the last node before linking.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Searching</td>
+                                        <td><span class="big-o o-n">O(n)</span></td>
+                                        <td>Linearly check each node from <code>head</code> until USN matches.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Deletion by USN</td>
+                                        <td><span class="big-o o-n">O(n)</span></td>
+                                        <td>Find the target node &amp; previous node, then rewire <code>next</code>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Traversal</td>
+                                        <td><span class="big-o o-n">O(n)</span></td>
+                                        <td>Visit every node exactly once until reaching <code>NULL</code>.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                    <!-- C Programming Source Code Showcase -->
+                    <article class="panel glass-card c-source-panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>C Programming Implementation (<code>student_linked_list.c</code>)</h3>
+                                <p>Real Singly Linked List written in standard C using <code>struct Node*</code>, <code>malloc()</code>, and <code>free()</code>.</p>
+                            </div>
+                            <div class="c-source-actions">
+                                <button type="button" class="btn btn-soft btn-sm" id="copyCCodeBtn">
+                                    <i data-lucide="copy"></i>
+                                    Copy Code
+                                </button>
+                                <a href="student_linked_list.c" download class="btn btn-primary btn-sm">
+                                    <i data-lucide="download"></i>
+                                    Download .c
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="c-code-tabs" role="tablist" aria-label="C Code Snippets">
+                            <button type="button" class="c-tab active" data-c-tab="struct">struct Node</button>
+                            <button type="button" class="c-tab" data-c-tab="add">addStudent()</button>
+                            <button type="button" class="c-tab" data-c-tab="delete">deleteStudent()</button>
+                            <button type="button" class="c-tab" data-c-tab="search">searchStudent()</button>
+                            <button type="button" class="c-tab" data-c-tab="traverse">traverseList()</button>
+                        </div>
+
+                        <div class="c-code-viewer">
+                            <pre class="mono" id="cCodeViewer"></pre>
+                        </div>
+
+                        <div class="c-compile-bar mono">
+                            <span class="compile-label">Compile &amp; Run:</span>
+                            <code>gcc -Wall -Wextra -std=c11 student_linked_list.c -o student_hub &amp;&amp; ./student_hub</code>
+                        </div>
+                    </article>
+
+                    <!-- Persistence & Implementation Info -->
+                    <article class="panel glass-card about-note-card">
+                        <div class="note-icon"><i data-lucide="database"></i></div>
+                        <div>
+                            <h4>How Web Visualization + C Source Work Together</h4>
+                            <p>
+                                Browsers run JavaScript natively, so this interactive dashboard executes a mirror
+                                pointer-based <strong>StudentLinkedList</strong> in-browser (synced with <code>localStorage</code>
+                                via node-by-node serialization and reconstruction) while providing the complete,
+                                compile-ready C program <strong>student_linked_list.c</strong> (with <code>malloc</code>,
+                                <code>free</code>, real <code>%p</code> heap addresses, and <code>students.txt</code> file
+                                persistence) for college lab compilation and viva demonstrations.
+                            </p>
+                        </div>
+                    </article>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- ===================== MODALS ===================== -->
+
+    <!-- Edit Student Modal -->
+    <div class="modal-overlay" id="editModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3 id="editModalTitle">Update Student Record</h3>
+                    <p>Editing node with USN: <code class="mono" id="editModalUsnLabel">—</code></p>
+                </div>
+                <button type="button" class="modal-close" data-close-modal="editModal" aria-label="Close modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="editStudentForm" novalidate>
+                <input type="hidden" id="editUsn" />
+                <div class="form-grid">
+                    <div class="form-field form-field-full">
+                        <label for="editName">Student Name <span class="req">*</span></label>
+                        <input type="text" id="editName" required />
+                        <span class="field-error" id="err-editName"></span>
+                    </div>
+                    <div class="form-field">
+                        <label for="editDept">Department <span class="req">*</span></label>
+                        <select id="editDept" required>
+                            <option value="CSE">CSE</option>
+                            <option value="ECE">ECE</option>
+                            <option value="ISE">ISE</option>
+                            <option value="AIML">AIML</option>
+                            <option value="ME">ME</option>
+                            <option value="CIVIL">CIVIL</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="editSem">Semester <span class="req">*</span></label>
+                        <select id="editSem" required>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="editPhone">Phone Number <span class="req">*</span></label>
+                        <input type="tel" id="editPhone" maxlength="10" required />
+                        <span class="field-error" id="err-editPhone"></span>
+                    </div>
+                    <div class="form-field">
+                        <label for="editAttendance">Attendance (%) <span class="req">*</span></label>
+                        <input type="number" id="editAttendance" min="0" max="100" step="0.1" required />
+                        <span class="field-error" id="err-editAttendance"></span>
+                    </div>
+                    <div class="form-field form-field-full">
+                        <label for="editEmail">Email Address <span class="req">*</span></label>
+                        <input type="email" id="editEmail" required />
+                        <span class="field-error" id="err-editEmail"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" data-close-modal="editModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="save"></i>
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="deleteModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+        <div class="modal-card modal-sm">
+            <div class="modal-header">
+                <div class="delete-modal-icon">
+                    <i data-lucide="alert-triangle"></i>
+                </div>
+                <button type="button" class="modal-close" data-close-modal="deleteModal" aria-label="Close modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="delete-modal-body">
+                <h3 id="deleteModalTitle">Delete Student Node?</h3>
+                <p id="deleteModalDesc">Are you sure you want to remove this student from the Singly Linked List?</p>
+                <div class="pointer-impact-box mono" id="deletePointerImpact">
+                    Pointer update preview...
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-close-modal="deleteModal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                    <i data-lucide="trash-2"></i>
+                    Confirm Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Delete Picker Modal (from Visualization) -->
+    <div class="modal-overlay" id="vizDeletePickerModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="vizDeletePickerTitle">
+        <div class="modal-card modal-sm">
+            <div class="modal-header">
+                <div>
+                    <h3 id="vizDeletePickerTitle">Delete Node by USN</h3>
+                    <p>Choose a student node to unlink from the list</p>
+                </div>
+                <button type="button" class="modal-close" data-close-modal="vizDeletePickerModal" aria-label="Close modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="vizDeletePickerForm">
+                <div class="form-field">
+                    <label for="vizDeleteSelect">Select Student Node</label>
+                    <select id="vizDeleteSelect" required></select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" data-close-modal="vizDeletePickerModal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i data-lucide="trash-2"></i>
+                        Delete Selected Node
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick Insert Modal (from Visualization) -->
+    <div class="modal-overlay" id="vizInsertModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="vizInsertModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3 id="vizInsertModalTitle">Insert Node at End</h3>
+                    <p>Add a new student directly and watch it link to the tail</p>
+                </div>
+                <button type="button" class="modal-close" data-close-modal="vizInsertModal" aria-label="Close modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="vizInsertForm" novalidate>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="vizName">Student Name <span class="req">*</span></label>
+                        <input type="text" id="vizName" placeholder="e.g., Sneha Rao" required />
+                        <span class="field-error" id="err-vizName"></span>
+                    </div>
+                    <div class="form-field">
+                        <label for="vizUsn">USN <span class="req">*</span></label>
+                        <input type="text" id="vizUsn" class="mono uppercase-input" placeholder="e.g., 1BM23CS005" required />
+                        <span class="field-error" id="err-vizUsn"></span>
+                    </div>
+                    <div class="form-field">
+                        <label for="vizDept">Department <span class="req">*</span></label>
+                        <select id="vizDept" required>
+                            <option value="CSE">CSE</option>
+                            <option value="ECE">ECE</option>
+                            <option value="ISE">ISE</option>
+                            <option value="AIML">AIML</option>
+                            <option value="ME">ME</option>
+                            <option value="CIVIL">CIVIL</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="vizSem">Semester <span class="req">*</span></label>
+                        <select id="vizSem" required>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3" selected>3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="vizPhone">Phone <span class="req">*</span></label>
+                        <input type="tel" id="vizPhone" placeholder="10-digit number" maxlength="10" required />
+                        <span class="field-error" id="err-vizPhone"></span>
+                    </div>
+                    <div class="form-field">
+                        <label for="vizAttendance">Attendance (%) <span class="req">*</span></label>
+                        <input type="number" id="vizAttendance" min="0" max="100" step="0.1" value="90" required />
+                        <span class="field-error" id="err-vizAttendance"></span>
+                    </div>
+                    <div class="form-field form-field-full">
+                        <label for="vizEmail">Email <span class="req">*</span></label>
+                        <input type="email" id="vizEmail" placeholder="e.g., sneha@college.edu" required />
+                        <span class="field-error" id="err-vizEmail"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" data-close-modal="vizInsertModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="plus-circle"></i>
+                        Insert Node
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer" aria-live="assertive" aria-atomic="true"></div>
+
+    <!-- Main Script -->
+    <script src="script.js"></script>
+</body>
+</html>
